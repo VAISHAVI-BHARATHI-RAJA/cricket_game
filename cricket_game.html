@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simple Cricket Game</title>
+  <style>
+    body {
+      font-family: Arial; padding: 20px; text-align: center;
+      background: #e7f3ff;
+    }
+    #ground {
+      width: 300px; height: 200px; background: #6bbf59;
+      margin: 20px auto; border-radius: 10px; position: relative;
+      border: 4px solid #2b6b2b; overflow: hidden;
+    }
+    #ball {
+      width: 20px; height: 20px; background: white;
+      border: 3px solid red; border-radius: 50%;
+      position: absolute; left: 20px; top: 90px;
+      transition: 0.3s;
+    }
+    #bat {
+      width: 15px; height: 70px;
+      background: #c49148;
+      position: absolute; right: 20px; bottom: 20px;
+      border-radius: 5px;
+      transition: 0.2s;
+    }
+    button {
+      padding: 10px 20px; margin: 5px; font-size: 16px;
+    }
+    #scoreBox {
+      margin-top: 15px; padding: 10px;
+      background: white; display: inline-block;
+      border-radius: 8px; width: 260px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1> Cricket Game</h1>
+
+<div id="ground">
+  <div id="ball"></div>
+  <div id="bat"></div>
+</div>
+
+<button id="hitBtn">Hit</button>
+<button id="bowlBtn" disabled>Bowl</button>
+<button onclick="location.reload()">Reset</button>
+
+<div id="scoreBox">
+  <p><b>Innings:</b> <span id="inn">1</span></p>
+  <p><b>Runs:</b> <span id="runs">0</span></p>
+  <p><b>Wickets:</b> <span id="wickets">0</span></p>
+  <p><b>Overs:</b> <span id="overs">0.0</span></p>
+  <p><b>Target:</b> <span id="target">-</span></p>
+</div>
+
+<script>
+let innings = 1;
+let runs1 = 0, runs2 = 0;
+let wk1 = 0, wk2 = 0;
+let balls1 = 0, balls2 = 0;
+let totalOvers = 2; // simple 2-over match
+
+function updateUI(){
+  document.getElementById("inn").textContent = innings;
+  document.getElementById("runs").textContent = innings === 1 ? runs1 : runs2;
+  document.getElementById("wickets").textContent = innings === 1 ? wk1 : wk2;
+  let b = innings===1?balls1:balls2;
+  document.getElementById("overs").textContent = Math.floor(b/6)+"."+(b%6);
+  document.getElementById("target").textContent = innings===1? "-" : runs1+1;
+}
+
+function ballAnim(dir){
+  let ball = document.getElementById("ball");
+  if(dir=="toBat") ball.style.transform="translateX(200px)";
+  else ball.style.transform="translateX(-50px)";
+  setTimeout(()=>ball.style.transform="",350);
+}
+
+function batAnim(){
+  document.getElementById("bat").style.transform="rotate(-30deg)";
+  setTimeout(()=>document.getElementById("bat").style.transform="",200);
+}
+
+function endInnings(){
+  if(innings===1){
+    innings=2;
+    alert("Innings 1 Over! Target = "+(runs1+1));
+    document.getElementById("hitBtn").disabled = true;
+    document.getElementById("bowlBtn").disabled = false;
+  } else {
+    if(runs2 > runs1) alert("Computer Won!");
+    else if(runs2 < runs1) alert("You Won!");
+    else alert("Match Tied!");
+    document.getElementById("hitBtn").disabled = true;
+    document.getElementById("bowlBtn").disabled = true;
+  }
+  updateUI();
+}
+
+document.getElementById("hitBtn").onclick = function(){
+  ballAnim("toBat");
+  batAnim();
+  
+  balls1++;
+  let r = Math.random()*100;
+  
+  if(r < 15){
+    wk1++;
+    alert("OUT!");
+    if(wk1>=2){ endInnings(); return; }
+  } else {
+    let run = [0,1,2,3,4,6][Math.floor(Math.random()*6)];
+    runs1 += run;
+    alert("You scored: "+run);
+  }
+  
+  if(balls1 >= totalOvers*6) endInnings();
+  updateUI();
+}
+
+document.getElementById("bowlBtn").onclick = function(){
+  ballAnim("toBowler");
+  
+  balls2++;
+  let r = Math.random()*100;
+  
+  if(r < 15){
+    wk2++;
+    alert("WICKET!");
+    if(wk2>=2){ endInnings(); return; }
+  } else {
+    let run = [0,1,2,3,4,6][Math.floor(Math.random()*6)];
+    runs2 += run;
+    alert("Computer scored: "+run);
+  }
+  
+  if(runs2 > runs1){ endInnings(); return; }
+  if(balls2 >= totalOvers*6) endInnings();
+  updateUI();
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
